@@ -438,7 +438,7 @@
 
     html +=
       '<tr class="total-row bg-amber-50 border-t-2 border-amber-300">' +
-        '<td colspan="2" class="px-3 py-2.5 font-bold text-amber-950">สรุปภาพรวมความพึงพอใจเฉลี่ยทั้งฉบับ (16 ข้อ)</td>' +
+        '<td colspan="2" class="px-3 py-2.5 font-bold text-amber-950">สรุปภาพรวมความพึงพอใจเฉลี่ยทั้งฉบับ (15 ข้อ)</td>' +
         '<td class="px-2 py-2.5 text-center font-bold text-amber-950 tabular-nums">' + stats.totalRespondents + '</td>' +
         '<td class="px-2 py-2.5 text-center font-bold text-amber-950 tabular-nums">' + (stats.totalRespondents > 0 ? stats.overallMean.toFixed(2) : '-') + '</td>' +
         '<td class="px-2 py-2.5 text-center font-bold text-amber-950 tabular-nums">' + (stats.totalRespondents > 0 ? stats.overallSD.toFixed(2) : '-') + '</td>' +

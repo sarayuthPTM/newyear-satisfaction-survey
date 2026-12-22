@@ -39,8 +39,7 @@ const QUESTIONS = [
   { id: 'Q12', cat: 'ด้านที่ 3: อาหาร เครื่องดื่ม และของรางวัล', text: 'ความโปร่งใส ความยุติธรรม และความสนุกในการลุ้นรางวัล' },
   { id: 'Q13', cat: 'ด้านที่ 4: ความประทับใจและภาพรวม', text: 'การต้อนรับ การดูแล และความช่วยเหลือจากทีมงานผู้จัดกิจกรรม' },
   { id: 'Q14', cat: 'ด้านที่ 4: ความประทับใจและภาพรวม', text: 'กิจกรรมช่วยสร้างความสัมพันธ์อันดี ความสามัคคี และกำลังใจในการทำงาน' },
-  { id: 'Q15', cat: 'ด้านที่ 4: ความประทับใจและภาพรวม', text: 'ความปลอดภัยและความเป็นระเบียบเรียบร้อยตลอดการจัดงาน' },
-  { id: 'Q16', cat: 'ด้านที่ 4: ความประทับใจและภาพรวม', text: 'ความพึงพอใจโดยรวมต่อการจัดกิจกรรมปีใหม่ครั้งนี้' }
+  { id: 'Q15', cat: 'ด้านที่ 4: ความประทับใจและภาพรวม', text: 'ความพึงพอใจโดยรวมต่อการจัดกิจกรรมปีใหม่ครั้งนี้' }
 ];
 
 const DEFAULT_SETTINGS = {
@@ -82,8 +81,11 @@ function setupDatabase() {
   if (respSheet.getLastRow() === 0) {
     respSheet.getRange(1, 1, 1, respHeaders.length).setValues([respHeaders]);
   } else {
-    // ตรวจสอบให้หัวตารางแถวแรกตรง
+    // ตรวจสอบให้หัวตารางแถวแรกตรงและล้างคอลัมน์เกินเดิม (ถ้ามีข้อมูลเก่ายังว่าง)
     respSheet.getRange(1, 1, 1, respHeaders.length).setValues([respHeaders]);
+    if (respSheet.getLastColumn() > respHeaders.length && respSheet.getLastRow() <= 1) {
+      respSheet.getRange(1, respHeaders.length + 1, 1, respSheet.getLastColumn() - respHeaders.length).clear();
+    }
   }
 
   respSheet.getRange(1, 1, 1, respHeaders.length)
@@ -104,11 +106,11 @@ function setupDatabase() {
   respSheet.setColumnWidth(6, 220);  // ฝ่าย/กลุ่มสาระฯ
   respSheet.setColumnWidth(7, 110);  // ช่วงอายุ
   for (let i = 0; i < QUESTIONS.length; i++) {
-    respSheet.setColumnWidth(8 + i, 52); // Q1..Q16
+    respSheet.setColumnWidth(8 + i, 52); // Q1..Q15
   }
-  respSheet.setColumnWidth(24, 120); // ค่าเฉลี่ยรายบุคคล
-  respSheet.setColumnWidth(25, 280); // สิ่งที่ประทับใจ
-  respSheet.setColumnWidth(26, 280); // ข้อเสนอแนะ
+  respSheet.setColumnWidth(23, 120); // ค่าเฉลี่ยรายบุคคล (W)
+  respSheet.setColumnWidth(24, 280); // สิ่งที่ประทับใจ (X)
+  respSheet.setColumnWidth(25, 280); // ข้อเสนอแนะ (Y)
 
   // 2) สร้างแท็บ Settings
   let setSheet = ss.getSheetByName(SHEET_SETTINGS);
@@ -160,7 +162,7 @@ function buildSummarySheet_(sheet) {
 
   const headerRows = [
     ['สรุปผลแบบประเมินความพึงพอใจกิจกรรมปีใหม่ (คำนวณอัตโนมัติจากแท็บ Responses)', '', '', '', '', '', '', '', '', '', ''],
-    ['จำนวนผู้ตอบแบบประเมินทั้งหมด (คน)', `=COUNTA(${SHEET_RESPONSES}!C2:C)`, 'ค่าเฉลี่ยรวมทั้งฉบับ (x̄)', `=IFERROR(AVERAGE(${SHEET_RESPONSES}!X2:X), 0)`, 'ระดับรวม', '=IF(D2=0,"ไม่มีข้อมูล",IF(D2>=4.51,"มากที่สุด",IF(D2>=3.51,"มาก",IF(D2>=2.51,"ปานกลาง",IF(D2>=1.51,"น้อย","น้อยที่สุด")))))', '', '', '', '', ''],
+    ['จำนวนผู้ตอบแบบประเมินทั้งหมด (คน)', `=COUNTA(${SHEET_RESPONSES}!C2:C)`, 'ค่าเฉลี่ยรวมทั้งฉบับ (x̄)', `=IFERROR(AVERAGE(${SHEET_RESPONSES}!W2:W), 0)`, 'ระดับรวม', '=IF(D2=0,"ไม่มีข้อมูล",IF(D2>=4.51,"มากที่สุด",IF(D2>=3.51,"มาก",IF(D2>=2.51,"ปานกลาง",IF(D2>=1.51,"น้อย","น้อยที่สุด")))))', '', '', '', '', ''],
     ['', '', '', '', '', '', '', '', '', '', ''],
     ['รหัส', 'รายการประเมิน', 'ด้าน', 'จำนวน (n)', 'ค่าเฉลี่ย (x̄)', 'S.D.', 'ร้อยละ', 'ระดับความพึงพอใจ', 'ตอบ 5', 'ตอบ 4', 'ตอบ 1-3']
   ];
@@ -211,11 +213,11 @@ function buildSummarySheet_(sheet) {
   const totalRow = 5 + dataRows.length;
   sheet.getRange(totalRow, 1, 1, 11).setValues([[
     'รวม',
-    'ภาพรวมความพึงพอใจทุกด้าน (16 ข้อ)',
+    'ภาพรวมความพึงพอใจทุกด้าน (15 ข้อ)',
     'รวมทุกด้าน',
     `=COUNTA(${SHEET_RESPONSES}!C2:C)`,
-    `=IFERROR(AVERAGE(${SHEET_RESPONSES}!X2:X), 0)`,
-    `=IF(D${totalRow}>1, STDEV.S(${SHEET_RESPONSES}!X2:X), 0)`,
+    `=IFERROR(AVERAGE(${SHEET_RESPONSES}!W2:W), 0)`,
+    `=IF(D${totalRow}>1, STDEV.S(${SHEET_RESPONSES}!W2:W), 0)`,
     `=IFERROR(E${totalRow}/5*100, 0)`,
     `=IF(D${totalRow}=0,"ไม่มีข้อมูล",IF(E${totalRow}>=4.51,"มากที่สุด",IF(E${totalRow}>=3.51,"มาก",IF(E${totalRow}>=2.51,"ปานกลาง",IF(E${totalRow}>=1.51,"น้อย","น้อยที่สุด")))))`,
     `=SUM(I5:I${totalRow - 1})`,
@@ -262,6 +264,15 @@ function doGet(e) {
       return jsonResponse_({
         ok: true,
         settings: settings
+      });
+    }
+
+    if (action === 'publicStats') {
+      return jsonResponse_({
+        ok: true,
+        settings: readSettings_(),
+        stats: buildPublicStats_(),
+        updatedAt: new Date().toISOString()
       });
     }
 
@@ -377,7 +388,7 @@ function handleSubmit_(body) {
       return jsonResponse_({ ok: false, error: 'กรุณากรอกข้อมูลทั่วไปให้ครบทุกข้อ' });
     }
 
-    // ตรวจสอบคะแนนทั้ง 16 ข้อ (ต้องเป็นตัวเลข 1-5)
+    // ตรวจสอบคะแนนทั้ง 15 ข้อ (ต้องเป็นตัวเลข 1-5)
     const scoresObj = body.scores || {};
     const scoreValues = [];
     let sum = 0;
@@ -426,7 +437,7 @@ function readResponses_() {
   const sheet = ss.getSheetByName(SHEET_RESPONSES);
   if (!sheet || sheet.getLastRow() <= 1) return [];
 
-  const values = sheet.getRange(2, 1, sheet.getLastRow() - 1, 26).getValues();
+  const values = sheet.getRange(2, 1, sheet.getLastRow() - 1, 25).getValues();
   const rows = [];
 
   for (let i = values.length - 1; i >= 0; i--) {
@@ -453,11 +464,152 @@ function readResponses_() {
       department: String(r[5] || ''),
       ageGroup: String(r[6] || ''),
       scores: scores,
-      commentHighlight: unprotectFormulaCell_(String(r[24] || '')),
-      commentImprove: unprotectFormulaCell_(String(r[25] || ''))
+      commentHighlight: unprotectFormulaCell_(String(r[23] || '')),
+      commentImprove: unprotectFormulaCell_(String(r[24] || ''))
     });
   }
   return rows;
+}
+
+// คำนวณสถิติภาพรวมแบบไม่เปิดเผยข้อมูลรายบุคคล/ข้อเสนอแนะ สำหรับหน้าแดชบอร์ดครู
+function buildPublicStats_() {
+  const responses = readResponses_();
+  const totalRespondents = responses.length;
+  const dist = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+
+  const catGroups = [];
+  const catMap = {};
+  QUESTIONS.forEach(q => {
+    if (!catMap[q.cat]) {
+      const entry = { title: q.cat, shortTitle: q.cat.replace(/^ด้านที่\s*\d+:\s*/, ''), items: [] };
+      catMap[q.cat] = entry;
+      catGroups.push(entry);
+    }
+    catMap[q.cat].items.push(q);
+  });
+
+  const calcMean_ = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
+  const calcSD_ = (arr, m) => {
+    if (arr.length < 2) return 0;
+    const sq = arr.reduce((s, v) => s + Math.pow(v - m, 2), 0);
+    return Math.sqrt(sq / (arr.length - 1));
+  };
+  const interp_ = m => {
+    if (!m || m <= 0) return { level: 'ไม่มีข้อมูล', badgeClass: 'bg-slate-100 text-slate-600' };
+    if (m >= 4.51) return { level: 'มากที่สุด', badgeClass: 'bg-blue-100 text-blue-900' };
+    if (m >= 3.51) return { level: 'มาก', badgeClass: 'bg-emerald-100 text-emerald-800' };
+    if (m >= 2.51) return { level: 'ปานกลาง', badgeClass: 'bg-amber-100 text-amber-800' };
+    if (m >= 1.51) return { level: 'น้อย', badgeClass: 'bg-orange-100 text-orange-800' };
+    return { level: 'น้อยที่สุด', badgeClass: 'bg-red-100 text-red-800' };
+  };
+  const countField_ = field => {
+    const map = {};
+    responses.forEach(r => {
+      const key = String(r[field] || 'ไม่ระบุ').trim() || 'ไม่ระบุ';
+      map[key] = (map[key] || 0) + 1;
+    });
+    return Object.keys(map).map(k => ({
+      label: k,
+      count: map[k],
+      percent: totalRespondents > 0 ? (map[k] / totalRespondents) * 100 : 0
+    }));
+  };
+
+  let totalScoreAnswers = 0;
+  const itemStatsArr = QUESTIONS.map(q => {
+    const vals = [];
+    responses.forEach(r => {
+      const v = Number(r.scores[q.id]);
+      if (v >= 1 && v <= 5) {
+        vals.push(v);
+        dist[v] = (dist[v] || 0) + 1;
+        totalScoreAnswers++;
+      }
+    });
+    const mean = calcMean_(vals);
+    const sd = calcSD_(vals, mean);
+    const it = interp_(mean);
+    return {
+      id: q.id,
+      text: q.text,
+      cat: q.cat,
+      n: vals.length,
+      mean: mean,
+      sd: sd,
+      percent: (mean / 5) * 100,
+      level: it.level,
+      badgeClass: it.badgeClass
+    };
+  });
+
+  const itemById = {};
+  itemStatsArr.forEach(it => { itemById[it.id] = it; });
+
+  const categoryStats = catGroups.map(cg => {
+    const personMeans = [];
+    responses.forEach(r => {
+      const vals = [];
+      cg.items.forEach(q => {
+        const v = Number(r.scores[q.id]);
+        if (v >= 1 && v <= 5) vals.push(v);
+      });
+      if (vals.length) personMeans.push(calcMean_(vals));
+    });
+    const mean = calcMean_(personMeans);
+    const sd = calcSD_(personMeans, mean);
+    const it = interp_(mean);
+    return {
+      title: cg.title,
+      shortTitle: cg.shortTitle,
+      n: personMeans.length,
+      mean: mean,
+      sd: sd,
+      percent: (mean / 5) * 100,
+      level: it.level,
+      badgeClass: it.badgeClass,
+      items: cg.items.map(q => itemById[q.id])
+    };
+  });
+
+  const indMeans = [];
+  responses.forEach(r => {
+    const vals = [];
+    QUESTIONS.forEach(q => {
+      const v = Number(r.scores[q.id]);
+      if (v >= 1 && v <= 5) vals.push(v);
+    });
+    if (vals.length) indMeans.push(calcMean_(vals));
+  });
+
+  const overallMean = calcMean_(indMeans);
+  const overallSD = calcSD_(indMeans, overallMean);
+  const overallIt = interp_(overallMean);
+  const highSatisfactionPercent = totalScoreAnswers > 0
+    ? ((dist[5] + dist[4]) / totalScoreAnswers) * 100
+    : 0;
+
+  const ranked = itemStatsArr.filter(x => x.n > 0).sort((a, b) => b.mean - a.mean);
+
+  return {
+    totalRespondents: totalRespondents,
+    totalScoreAnswers: totalScoreAnswers,
+    overallMean: overallMean,
+    overallSD: overallSD,
+    overallPercent: (overallMean / 5) * 100,
+    overallLevel: overallIt.level,
+    overallBadgeClass: overallIt.badgeClass,
+    highSatisfactionPercent: highSatisfactionPercent,
+    scoreDistribution: dist,
+    categoryStats: categoryStats,
+    topItem: ranked.length ? ranked[0] : null,
+    bottomItem: ranked.length ? ranked[ranked.length - 1] : null,
+    demographics: {
+      gender: countField_('gender'),
+      role: countField_('role'),
+      department: countField_('department'),
+      ageGroup: countField_('ageGroup')
+    }
+  };
 }
 
 function readSettings_() {

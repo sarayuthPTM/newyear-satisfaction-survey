@@ -149,6 +149,31 @@ window.SurveyAPI = (function () {
     }
   }
 
+  // ดึงสถิติสรุปภาพรวมสำหรับหน้าแดชบอร์ดครู (ไม่ต้องใช้ PIN และไม่เปิดเผยข้อมูลรายบุคคล/ความคิดเห็น)
+  async function fetchPublicStats() {
+    if (!isLiveMode()) {
+      var demoRows = getDemoResponses();
+      return {
+        ok: true,
+        mode: 'demo',
+        settings: normalizeSettings(getStoredDemoSettings()),
+        stats: window.SurveyStats.analyze(demoRows)
+      };
+    }
+
+    var res = await getFromAppsScript('publicStats');
+    if (!res || !res.ok) {
+      throw new Error((res && res.error) || 'ไม่สามารถโหลดข้อมูลแดชบอร์ดได้');
+    }
+    return {
+      ok: true,
+      mode: 'live',
+      settings: normalizeSettings(res.settings),
+      stats: res.stats || null,
+      updatedAt: res.updatedAt || new Date().toISOString()
+    };
+  }
+
   // ส่งคำตอบแบบประเมิน
   async function submitSurvey(payload) {
     if (!isLiveMode()) {
@@ -351,6 +376,7 @@ window.SurveyAPI = (function () {
     isLiveMode: isLiveMode,
     getScriptUrl: getScriptUrl,
     fetchPublicConfig: fetchPublicConfig,
+    fetchPublicStats: fetchPublicStats,
     submitSurvey: submitSurvey,
     verifyPin: verifyPin,
     fetchReport: fetchReport,
