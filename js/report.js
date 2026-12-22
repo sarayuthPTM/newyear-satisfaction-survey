@@ -486,6 +486,148 @@
     if (iCount) iCount.textContent = stats.comments.improvements.length + ' รายการ';
   }
 
+  function renderIndividualResponses() {
+    var tbody = document.getElementById('individualResponsesBody');
+    var countBadge = document.getElementById('responsesCountBadge');
+    var showingEl = document.getElementById('responsesShowingText');
+    var searchVal = ((document.getElementById('searchResponsesInput') || {}).value || '').trim().toLowerCase();
+
+    if (countBadge) countBadge.textContent = state.filteredResponses.length.toLocaleString('th-TH');
+    if (!tbody) return;
+
+    var allQ = window.getAllQuestions();
+    var list = state.filteredResponses.filter(function (row) {
+      if (!searchVal) return true;
+      var hay = [
+        row.gender, row.role, row.department, row.ageGroup,
+        row.commentHighlight, row.commentImprove,
+        window.formatThaiDateTime(row.timestamp)
+      ].join(' ').toLowerCase();
+      return hay.indexOf(searchVal) !== -1;
+    });
+
+    if (showingEl) showingEl.textContent = list.length.toLocaleString('th-TH') + ' รายการ';
+
+    if (!list.length) {
+      tbody.innerHTML =
+        '<tr><td colspan="8" class="px-4 py-12 text-center text-slate-400">' +
+          '<div class="text-base font-medium text-slate-500">ยังไม่มีข้อมูลผู้ตอบแบบประเมิน</div>' +
+          '<div class="text-xs mt-1">เมื่อมีผู้ส่งแบบประเมิน ข้อมูลรายบุคคลจะปรากฏที่นี่ทันที</div>' +
+        '</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(function (row, idx) {
+      var vals = [];
+      allQ.forEach(function (q) {
+        var v = Number(row.scores ? row.scores[q.id] : row[q.id]);
+        if (v >= 1 && v <= 5) vals.push(v);
+      });
+      var avg = vals.length ? (vals.reduce(function (a, b) { return a + b; }, 0) / vals.length) : 0;
+      var interp = window.SurveyStats.interpretMean(avg);
+      var notePreview = (row.commentHighlight || row.commentImprove || '').trim();
+      if (notePreview.length > 52) notePreview = notePreview.slice(0, 52) + '...';
+
+      var origIdx = state.filteredResponses.indexOf(row);
+
+      return (
+        '<tr class="hover:bg-blue-50/40 transition-colors">' +
+          '<td class="px-3 py-3 text-center text-slate-500 font-medium tabular-nums">' + (idx + 1) + '</td>' +
+          '<td class="px-3 py-3 text-slate-700 whitespace-nowrap text-xs sm:text-sm tabular-nums">' + window.escapeHtml(window.formatThaiDateTime(row.timestamp)) + '</td>' +
+          '<td class="px-3 py-3 text-slate-700 whitespace-nowrap"><div>' + window.escapeHtml(row.gender || '-') + '</div><div class="text-[11px] text-slate-400">' + window.escapeHtml(row.ageGroup || '-') + '</div></td>' +
+          '<td class="px-3 py-3 text-slate-800 font-medium">' + window.escapeHtml(row.role || '-') + '</td>' +
+          '<td class="px-3 py-3 text-slate-700 text-xs sm:text-sm">' + window.escapeHtml(row.department || '-') + '</td>' +
+          '<td class="px-3 py-3 text-center whitespace-nowrap"><span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold tabular-nums ' + interp.badgeClass + '">' + avg.toFixed(2) + '</span></td>' +
+          '<td class="px-3 py-3 text-slate-600 text-xs max-w-[220px] truncate">' + (notePreview ? window.escapeHtml(notePreview) : '<span class="text-slate-300">-</span>') + '</td>' +
+          '<td class="px-3 py-3 text-center whitespace-nowrap">' +
+            '<button type="button" data-resp-idx="' + origIdx + '" class="btn-view-detail px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-900 hover:text-white text-blue-900 text-xs font-semibold border border-blue-200 transition-colors">' +
+              'ดูรายละเอียด' +
+            '</button>' +
+          '</td>' +
+        '</tr>'
+      );
+    }).join('');
+  }
+
+  function openResponseDetailModal(respIndex) {
+    var row = state.filteredResponses[respIndex];
+    if (!row) return;
+
+    var modal = document.getElementById('responseDetailModal');
+    var titleEl = document.getElementById('detailModalTitle');
+    var metaEl = document.getElementById('detailModalMeta');
+    var bodyEl = document.getElementById('detailModalBody');
+
+    var scoreBadgeColor = function (score) {
+      if (score === 5) return 'bg-blue-900 text-white';
+      if (score === 4) return 'bg-emerald-600 text-white';
+      if (score === 3) return 'bg-amber-500 text-white';
+      if (score === 2) return 'bg-orange-500 text-white';
+      return 'bg-red-600 text-white';
+    };
+
+    var allQ = window.getAllQuestions();
+    var vals = [];
+    allQ.forEach(function (q) {
+      var v = Number(row.scores ? row.scores[q.id] : row[q.id]);
+      if (v >= 1 && v <= 5) vals.push(v);
+    });
+    var avg = vals.length ? (vals.reduce(function (a, b) { return a + b; }, 0) / vals.length) : 0;
+    var interp = window.SurveyStats.interpretMean(avg);
+
+    if (titleEl) titleEl.textContent = 'รายละเอียดคำตอบแบบประเมิน (เฉลี่ย ' + avg.toFixed(2) + ' • ' + interp.level + ')';
+    if (metaEl) metaEl.textContent = 'บันทึกเมื่อ: ' + window.formatThaiDateTime(row.timestamp);
+
+    var html =
+      '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">' +
+        '<div><span class="block text-[11px] text-slate-500">เพศ</span><span class="font-semibold text-slate-900">' + window.escapeHtml(row.gender || '-') + '</span></div>' +
+        '<div><span class="block text-[11px] text-slate-500">ช่วงอายุ</span><span class="font-semibold text-slate-900">' + window.escapeHtml(row.ageGroup || '-') + '</span></div>' +
+        '<div class="col-span-2"><span class="block text-[11px] text-slate-500">สถานะ</span><span class="font-semibold text-slate-900">' + window.escapeHtml(row.role || '-') + '</span></div>' +
+        '<div class="col-span-2 sm:col-span-4"><span class="block text-[11px] text-slate-500">ฝ่าย / กลุ่มสาระการเรียนรู้</span><span class="font-semibold text-slate-900">' + window.escapeHtml(row.department || '-') + '</span></div>' +
+      '</div>';
+
+    var qNo = 1;
+    window.APP_CONFIG.CATEGORIES.forEach(function (cat) {
+      html += '<div class="border border-slate-200 rounded-2xl overflow-hidden">';
+      html += '<div class="bg-blue-50 px-3.5 py-2 font-semibold text-blue-950 text-xs">' + window.escapeHtml(cat.title) + '</div>';
+      html += '<div class="divide-y divide-slate-100">';
+      cat.items.forEach(function (item) {
+        var score = Number(row.scores ? row.scores[item.id] : row[item.id]) || 0;
+        html +=
+          '<div class="px-3.5 py-2 flex items-center justify-between gap-3">' +
+            '<span class="text-slate-700 text-xs sm:text-sm">' + qNo + '. ' + window.escapeHtml(item.text) + '</span>' +
+            '<span class="shrink-0 w-8 h-7 inline-flex items-center justify-center rounded-lg font-bold text-xs tabular-nums ' + scoreBadgeColor(score) + '">' + score + '</span>' +
+          '</div>';
+        qNo++;
+      });
+      html += '</div></div>';
+    });
+
+    html +=
+      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+        '<div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">' +
+          '<div class="text-xs font-bold text-emerald-900 mb-1">สิ่งที่ประทับใจมากที่สุด</div>' +
+          '<div class="text-xs sm:text-sm text-slate-800 whitespace-pre-wrap">' + (row.commentHighlight ? window.escapeHtml(row.commentHighlight) : '<span class="text-slate-400 italic">ไม่ได้ระบุ</span>') + '</div>' +
+        '</div>' +
+        '<div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">' +
+          '<div class="text-xs font-bold text-amber-950 mb-1">ข้อเสนอแนะเพื่อพัฒนา</div>' +
+          '<div class="text-xs sm:text-sm text-slate-800 whitespace-pre-wrap">' + (row.commentImprove ? window.escapeHtml(row.commentImprove) : '<span class="text-slate-400 italic">ไม่ได้ระบุ</span>') + '</div>' +
+        '</div>' +
+      '</div>';
+
+    if (bodyEl) bodyEl.innerHTML = html;
+    if (modal) {
+      modal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+  }
+
+  function closeResponseDetailModal() {
+    var modal = document.getElementById('responseDetailModal');
+    if (modal) modal.classList.add('hidden');
+    document.body.classList.remove('overflow-hidden');
+  }
+
   function renderAll() {
     state.filteredResponses = getFilteredResponses();
     var stats = window.SurveyStats.analyze(state.filteredResponses);
@@ -496,19 +638,20 @@
     renderDemographicTable(stats);
     renderDetailedStatsTable(stats);
     renderComments(stats);
+    renderIndividualResponses();
   }
 
   function switchTab(tabName) {
-    var tabs = ['overview', 'settings'];
+    var tabs = ['overview', 'responses', 'settings'];
     tabs.forEach(function (t) {
       var panel = document.getElementById('tabPanel_' + t);
       var btn = document.getElementById('tabBtn_' + t);
       if (panel) panel.classList.toggle('hidden', t !== tabName);
       if (btn) {
         if (t === tabName) {
-          btn.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-blue-900 text-white shadow-sm transition-all';
+          btn.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-blue-900 text-white shadow-sm transition-all inline-flex items-center gap-1.5';
         } else {
-          btn.className = 'px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all';
+          btn.className = 'px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all inline-flex items-center gap-1.5';
         }
       }
     });
@@ -721,7 +864,25 @@
     });
 
     document.getElementById('tabBtn_overview').addEventListener('click', function () { switchTab('overview'); });
+    document.getElementById('tabBtn_responses').addEventListener('click', function () { switchTab('responses'); });
     document.getElementById('tabBtn_settings').addEventListener('click', function () { switchTab('settings'); });
+    document.getElementById('searchResponsesInput').addEventListener('input', renderIndividualResponses);
+    document.getElementById('individualResponsesBody').addEventListener('click', function (e) {
+      var btn = e.target.closest('.btn-view-detail');
+      if (btn) {
+        var idx = parseInt(btn.getAttribute('data-resp-idx'), 10);
+        if (!isNaN(idx)) openResponseDetailModal(idx);
+      }
+    });
+    document.getElementById('btnCloseDetailModal').addEventListener('click', closeResponseDetailModal);
+    document.getElementById('btnCloseDetailModalBottom').addEventListener('click', closeResponseDetailModal);
+    document.getElementById('responseDetailModal').addEventListener('click', function (e) {
+      if (e.target.id === 'responseDetailModal') closeResponseDetailModal();
+    });
+    // Escape key closes response detail modal
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeResponseDetailModal();
+    });
     document.getElementById('settingsForm').addEventListener('submit', handleSaveSettings);
     document.getElementById('changePinForm').addEventListener('submit', handleChangePin);
 

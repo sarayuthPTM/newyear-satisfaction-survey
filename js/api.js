@@ -206,7 +206,7 @@ window.SurveyAPI = (function () {
       if (cleanPin === expected) {
         return { ok: true, valid: true, mode: 'demo' };
       }
-      return { ok: true, valid: false, mode: 'demo', error: 'รหัส PIN ไม่ถูกต้อง (โหมดตัวอย่างใช้ค่าเริ่มต้น: 2569)' };
+      return { ok: true, valid: false, mode: 'demo', error: 'รหัส PIN ไม่ถูกต้อง (โหมดตัวอย่างใช้ค่าเริ่มต้น: 1234)' };
     }
 
     var res = await postToAppsScript({ action: 'verifyPin', pin: cleanPin });

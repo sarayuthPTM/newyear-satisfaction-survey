@@ -12,7 +12,7 @@
  *    - Who has access: Anyone
  * 5. คัดลอก Web App URL ไปวางที่ APPS_SCRIPT_URL ในไฟล์ js/config.js
  *
- * รหัส PIN เริ่มต้นสำหรับเข้าหน้ารายงานผล: 2569 (เปลี่ยนได้ทันทีผ่านหน้าตั้งค่า หรือเปลี่ยนใน Script Properties)
+ * รหัส PIN เริ่มต้นสำหรับเข้าหน้ารายงานผล: 1234 (เปลี่ยนได้ทันทีผ่านหน้าตั้งค่า หรือเปลี่ยนใน Script Properties)
  */
 
 const SPREADSHEET_ID = '1rb1G4B5qdaJn51lHlFs1j78xI_REjnRRcMTWxB7bITo';
@@ -20,7 +20,7 @@ const SHEET_RESPONSES = 'Responses';
 const SHEET_SUMMARY = 'Summary';
 const SHEET_SETTINGS = 'Settings';
 const TIMEZONE = 'Asia/Bangkok';
-const DEFAULT_ADMIN_PIN = '2569';
+const DEFAULT_ADMIN_PIN = '1234';
 const PIN_HASH_KEY = 'ADMIN_PIN_HASH';
 const PIN_SALT_KEY = 'ADMIN_PIN_SALT';
 

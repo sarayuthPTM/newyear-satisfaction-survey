@@ -13,8 +13,8 @@ window.APP_CONFIG = {
   APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbx6QeuCuNaMCVIIBahX7xfoSd9RYsTTDQJFCDuY07RzzIdW4CjWuDLyL9HQlv-Sk4o85A/exec',
 
   // 3) รหัส PIN เริ่มต้นสำหรับ "โหมดตัวอย่าง (Demo Mode)" เท่านั้น
-  // เมื่อเชื่อมต่อ Apps Script จริง ระบบจะตรวจสอบ PIN บนเซิร์ฟเวอร์ (ค่าเริ่มต้นใน Code.gs คือ 2569)
-  DEMO_ADMIN_PIN: '2569',
+  // เมื่อเชื่อมต่อ Apps Script จริง ระบบจะตรวจสอบ PIN บนเซิร์ฟเวอร์ (ตั้งไว้เป็น 1234)
+  DEMO_ADMIN_PIN: '1234',
 
   // 4) ข้อมูลเริ่มต้นของหัวแบบประเมินและรายงานราชการ A4 (แก้ไขได้ผ่านหน้าตั้งค่าในหน้ารายงานผล)
   DEFAULTS: {
