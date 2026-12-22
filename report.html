@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1E3A8A" />
+  <title>รายงานสรุปผลแบบประเมินความพึงพอใจกิจกรรมปีใหม่</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E3A8A'/%3E%3Cpath d='M32 10l5.5 13 14 1.3-10.6 9.3 3.2 13.7L32 40l-12.1 7.3 3.2-13.7-10.6-9.3 14-1.3z' fill='%23FBBF24'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Prompt', 'Sarabun', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="hidden no-print"></div>
+
+  <!-- Top Navigation (hidden when printing) -->
+  <nav class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
+      <a href="index.html" class="flex items-center gap-2 font-display font-bold text-blue-950 text-sm sm:text-base truncate">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-900 text-amber-300 shrink-0">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+        </span>
+        <span class="truncate">รายงานผลแบบประเมินกิจกรรมปีใหม่</span>
+      </a>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <a href="index.html" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors">แบบประเมิน</a>
+        <a href="qr.html" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-200/70 transition-colors">QR Code</a>
+        <a id="openSheetLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors">
+          เปิด Google Sheet
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================= LOGIN VIEW ================= -->
+  <section id="loginSection" class="no-print flex-1 flex items-center justify-center px-4 py-12">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200/90 overflow-hidden animate-fade-up">
+      <div class="hero-navy-gold px-6 py-8 text-center text-white">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-400/20 border border-amber-300/50 text-amber-300 flex items-center justify-center mb-3">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+        </div>
+        <h1 class="font-display font-bold text-xl sm:text-2xl">เข้าสู่ระบบรายงานผล</h1>
+        <p class="text-sm text-blue-100 mt-1">สำหรับผู้ดูแลระบบ / งานบุคคล เพื่อดูผลและสั่งพิมพ์รายงาน A4</p>
+        <div class="mt-3">
+          <span id="loginModeBadge" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-full bg-amber-100 text-amber-900"></span>
+        </div>
+      </div>
+
+      <form id="loginForm" class="p-6 space-y-4">
+        <div id="loginDemoHint" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+          💡 <strong>โหมดตัวอย่าง:</strong> ใช้รหัส PIN เริ่มต้น <code class="px-1.5 py-0.5 rounded bg-amber-200 font-bold">2569</code> เพื่อทดลองดู Dashboard, กราฟ, Export CSV และทดสอบสั่งพิมพ์รายงาน A4
+        </div>
+
+        <div>
+          <label for="pinInput" class="block text-sm font-semibold text-slate-700 mb-1.5">รหัส PIN ผู้ดูแลระบบ</label>
+          <div class="relative">
+            <input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="กรอกรหัส PIN" class="w-full px-4 py-3 pr-12 rounded-xl border border-slate-300 text-base tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-700" />
+            <button type="button" id="btnTogglePin" title="แสดง/ซ่อนรหัส" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-700">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <p id="loginError" role="alert" class="hidden text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></p>
+
+        <button type="submit" id="btnLoginSubmit" class="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-display font-semibold shadow-md transition-colors disabled:opacity-70">
+          <span id="loginSpinner" class="hidden spinner"></span>
+          <span id="loginBtnLabel">เข้าสู่หน้ารายงานผล</span>
+        </button>
+
+        <div class="text-center pt-1">
+          <a href="index.html" class="text-xs text-slate-500 hover:text-blue-900 underline-offset-2 hover:underline">← กลับไปหน้าแบบประเมิน</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= DASHBOARD & A4 PRINT VIEW ================= -->
+  <main id="dashboardSection" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6 print-reset">
+
+    <!-- Dashboard Header Banner (hidden on print) -->
+    <header class="no-print hero-navy-gold rounded-3xl text-white p-5 sm:p-7 shadow-lg mb-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="dashOrgName" class="text-xs font-medium px-2.5 py-1 rounded-full bg-white/10 text-amber-200 border border-amber-300/30">งานบุคคล</span>
+            <span id="reportModeBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full"></span>
+            <span id="surveyStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800"></span>
+          </div>
+          <h1 id="dashEventName" class="font-display font-bold text-xl sm:text-2xl lg:text-3xl leading-snug"></h1>
+          <p id="dashEventMeta" class="text-xs sm:text-sm text-blue-100"></p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnRefreshData" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-medium border border-white/20 transition-colors disabled:opacity-60">
+            <span id="refreshSpinner" class="hidden spinner"></span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+            <span id="refreshLabel">รีเฟรชข้อมูล</span>
+          </button>
+          <button type="button" id="btnExportCsv" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-sm transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+            Export CSV
+          </button>
+          <button type="button" id="btnPrintReport" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-blue-950 font-display font-bold text-sm shadow-md transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z"/></svg>
+            พิมพ์รายงาน A4
+          </button>
+          <button type="button" id="btnLogout" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-900/50 hover:bg-red-600/80 text-white text-xs sm:text-sm font-medium border border-white/15 transition-colors">
+            ออกจากระบบ
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Tab Bar (hidden on print) -->
+    <div class="no-print flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div class="inline-flex p-1 rounded-2xl bg-white border border-slate-200 shadow-sm gap-1">
+        <button type="button" id="tabBtn_overview" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-900 text-white shadow-sm transition-all">
+          สรุปผล & รายงาน A4
+        </button>
+        <button type="button" id="tabBtn_settings" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all">
+          ตั้งค่าหัวรายงาน / ผู้ลงนาม / PIN
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= TAB 1: OVERVIEW & PRINTABLE A4 REPORT ================= -->
+    <div id="tabPanel_overview" class="space-y-6">
+
+      <!-- Filters Bar (hidden on print) -->
+      <section class="no-print bg-white rounded-2xl border border-slate-200 shadow-sm p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+        <div class="sm:col-span-4">
+          <label for="filterRole" class="block text-xs font-semibold text-slate-600 mb-1">กรองตามสถานะ</label>
+          <select id="filterRole" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-700">
+            <option value="">ทั้งหมดทุกสถานะ</option>
+          </select>
+        </div>
+        <div class="sm:col-span-4">
+          <label for="filterDepartment" class="block text-xs font-semibold text-slate-600 mb-1">กรองตามฝ่าย / กลุ่มสาระฯ</label>
+          <select id="filterDepartment" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-700">
+            <option value="">ทั้งหมดทุกฝ่าย/กลุ่มสาระฯ</option>
+          </select>
+        </div>
+        <div class="sm:col-span-3">
+          <label for="searchCommentInput" class="block text-xs font-semibold text-slate-600 mb-1">ค้นหาข้อเสนอแนะ</label>
+          <input id="searchCommentInput" type="search" placeholder="พิมพ์คำค้นหา..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700" />
+        </div>
+        <div class="sm:col-span-1">
+          <button type="button" id="btnClearFilters" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors">ล้าง</button>
+        </div>
+      </section>
+
+      <!-- Printable Official A4 Header (ONLY visible on print) -->
+      <div class="print-only print-sheet mb-4 border-b-2 border-blue-900 pb-3 text-center">
+        <div class="text-sm font-bold text-blue-900" id="printOrgName">งานบุคคล</div>
+        <h1 class="text-lg font-bold text-slate-950 mt-0.5">รายงานสรุปผลแบบประเมินความพึงพอใจ</h1>
+        <h2 class="text-base font-bold text-blue-900 mt-0.5" id="printEventName">กิจกรรมส่งท้ายปีเก่า ต้อนรับปีใหม่</h2>
+        <p class="text-xs text-slate-700 mt-1" id="printEventMeta"></p>
+        <div class="flex items-center justify-between text-[10pt] text-slate-600 mt-2">
+          <span id="printFilterInfo">แสดงผลจากผู้ตอบแบบประเมินทั้งหมด</span>
+          <span id="printGeneratedDate"></span>
+        </div>
+      </div>
+
+      <!-- Printable Summary KPI Strip (ONLY visible on print) -->
+      <div class="print-only mb-4 print-avoid-break">
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th>จำนวนผู้ตอบแบบประเมิน</th>
+              <th>ค่าเฉลี่ยรวม (x̄)</th>
+              <th>ส่วนเบี่ยงเบนมาตรฐาน (S.D.)</th>
+              <th>ร้อยละความพึงพอใจ</th>
+              <th>ระดับความพึงพอใจภาพรวม</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="text-center font-bold">
+              <td id="printKpiTotal">-</td>
+              <td id="printKpiMean">-</td>
+              <td id="printKpiSD">-</td>
+              <td id="printKpiPercent">-</td>
+              <td id="printKpiLevel">-</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- On-Screen KPI Cards (hidden on print) -->
+      <section class="no-print grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <p class="text-xs sm:text-sm font-medium text-slate-500">ผู้ตอบแบบประเมินทั้งหมด</p>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpiTotal" class="font-display font-bold text-3xl sm:text-4xl text-blue-950 tabular-nums">0</span>
+            <span class="text-sm text-slate-500">คน</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">ประเมินครบทั้ง 4 ด้าน 16 ข้อ</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <p class="text-xs sm:text-sm font-medium text-slate-500">ค่าเฉลี่ยภาพรวม (เต็ม 5.00)</p>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpiMean" class="font-display font-bold text-3xl sm:text-4xl text-blue-900 tabular-nums">0.00</span>
+            <span id="kpiSD" class="text-xs text-slate-500 tabular-nums">S.D. 0.00</span>
+          </div>
+          <div class="mt-1.5"><span id="kpiLevelBadge" class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">-</span></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <p class="text-xs sm:text-sm font-medium text-slate-500">ร้อยละความพึงพอใจรวม</p>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpiPercent" class="font-display font-bold text-3xl sm:text-4xl text-amber-600 tabular-nums">0.0%</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">คิดเทียบจากคะแนนเต็ม 5</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <p class="text-xs sm:text-sm font-medium text-slate-500">สัดส่วนระดับมาก–มากที่สุด</p>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpiHighPct" class="font-display font-bold text-3xl sm:text-4xl text-emerald-700 tabular-nums">0.0%</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">คะแนน 4 และ 5 จากคำตอบทั้งหมด</p>
+        </div>
+      </section>
+
+      <!-- Highlights Insight Strip (hidden on print) -->
+      <section class="no-print grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 flex items-start gap-3">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-600 text-white shrink-0 font-bold">↑</span>
+          <div>
+            <p class="text-xs font-bold text-emerald-800 uppercase tracking-wide">หัวข้อที่ได้คะแนนสูงสุด</p>
+            <div id="insightTopItem" class="mt-1 text-sm text-slate-600">-</div>
+          </div>
+        </div>
+        <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-amber-500 text-white shrink-0 font-bold">!</span>
+          <div>
+            <p class="text-xs font-bold text-amber-900 uppercase tracking-wide">หัวข้อที่ควรพัฒนาเพิ่มเติม</p>
+            <div id="insightBottomItem" class="mt-1 text-sm text-slate-600">-</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Charts Row 1 -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 print-avoid-break">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm print-reset">
+          <h3 class="font-display font-bold text-blue-950 text-sm sm:text-base mb-3">ค่าเฉลี่ยความพึงพอใจรายด้าน (เต็ม 5.00)</h3>
+          <div class="relative h-64">
+            <canvas id="chartCategory" class="hide-on-print"></canvas>
+            <img id="printImgCategory" class="print-only chart-print-img" alt="กราฟค่าเฉลี่ยความพึงพอใจรายด้าน" />
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm print-reset">
+          <h3 class="font-display font-bold text-blue-950 text-sm sm:text-base mb-3">สัดส่วนระดับคะแนนที่เลือก</h3>
+          <div class="relative h-64">
+            <canvas id="chartDistribution" class="hide-on-print"></canvas>
+            <img id="printImgDistribution" class="print-only chart-print-img" alt="กราฟสัดส่วนระดับคะแนน" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Charts Row 2 (Role & Department) -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 print-avoid-break">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm print-reset">
+          <h3 class="font-display font-bold text-blue-950 text-sm sm:text-base mb-3">จำแนกผู้ตอบตามสถานะ</h3>
+          <div class="relative h-60">
+            <canvas id="chartRole" class="hide-on-print"></canvas>
+            <img id="printImgRole" class="print-only chart-print-img" alt="กราฟจำแนกตามสถานะ" />
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm print-reset">
+          <h3 class="font-display font-bold text-blue-950 text-sm sm:text-base mb-3">จำแนกผู้ตอบตามฝ่าย / กลุ่มสาระการเรียนรู้</h3>
+          <div class="relative h-60">
+            <canvas id="chartDepartment" class="hide-on-print"></canvas>
+            <img id="printImgDepartment" class="print-only chart-print-img" alt="กราฟจำแนกตามฝ่ายและกลุ่มสาระฯ" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Demographic Summary Table -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-reset print-page-break">
+        <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+          <h3 class="font-display font-bold text-blue-950 text-sm sm:text-base">ตอนที่ 1: สรุปข้อมูลทั่วไปของผู้ตอบแบบประเมิน</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm print-table">
+            <thead>
+              <tr class="bg-blue-900 text-white">
+                <th class="px-3 py-2 text-left font-semibold">ข้อมูลทั่วไป / รายการ</th>
+                <th class="px-3 py-2 text-center font-semibold w-28">จำนวน (คน)</th>
+                <th class="px-3 py-2 text-center font-semibold w-28">ร้อยละ</th>
+              </tr>
+            </thead>
+            <tbody id="demoSummaryBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Detailed Statistical Analysis Table (16 items + 4 categories + overall) -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-reset">
+        <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-display font-bold text-blue-950 text-sm sm:text-base">ตอนที่ 2: ตารางวิเคราะห์ระดับความพึงพอใจรายด้านและรายข้อ</h3>
+          <span class="text-[11px] text-slate-500">เกณฑ์: 4.51–5.00 มากที่สุด | 3.51–4.50 มาก | 2.51–3.50 ปานกลาง | 1.51–2.50 น้อย | 1.00–1.50 น้อยที่สุด</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm print-table">
+            <thead>
+              <tr class="bg-blue-900 text-white">
+                <th class="px-2 py-2.5 text-center font-semibold w-12">ข้อ</th>
+                <th class="px-3 py-2.5 text-left font-semibold">รายการประเมิน</th>
+                <th class="px-2 py-2.5 text-center font-semibold w-14">n</th>
+                <th class="px-2 py-2.5 text-center font-semibold w-16">x̄</th>
+                <th class="px-2 py-2.5 text-center font-semibold w-16">S.D.</th>
+                <th class="px-2 py-2.5 text-center font-semibold w-20">ร้อยละ</th>
+                <th class="px-2 py-2.5 text-center font-semibold w-28">ระดับ</th>
+              </tr>
+            </thead>
+            <tbody id="statsTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Open-ended Comments -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 print-reset print-page-break">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-reset">
+          <div class="px-4 sm:px-5 py-3.5 border-b border-emerald-200 bg-emerald-50 flex items-center justify-between gap-2">
+            <h3 class="font-display font-bold text-emerald-900 text-sm sm:text-base">ตอนที่ 3.1: สิ่งที่ประทับใจมากที่สุด</h3>
+            <span id="highlightCountBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900">0 รายการ</span>
+          </div>
+          <ul id="highlightCommentsList" class="p-4 space-y-2.5"></ul>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-reset">
+          <div class="px-4 sm:px-5 py-3.5 border-b border-amber-200 bg-amber-50 flex items-center justify-between gap-2">
+            <h3 class="font-display font-bold text-amber-950 text-sm sm:text-base">ตอนที่ 3.2: ข้อเสนอแนะเพื่อพัฒนาในปีถัดไป</h3>
+            <span id="improveCountBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-950">0 รายการ</span>
+          </div>
+          <ul id="improveCommentsList" class="p-4 space-y-2.5"></ul>
+        </div>
+      </section>
+
+      <!-- Signatories Block (Visible on print A4 & nicely previewed on bottom) -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 print-reset print-avoid-break">
+        <p class="no-print text-xs font-semibold text-slate-400 text-center mb-6 uppercase tracking-wider">ส่วนลงนามท้ายรายงาน A4 (แก้ไขชื่อ-ตำแหน่งได้ในแท็บตั้งค่า)</p>
+        <div class="grid grid-cols-2 gap-8 pt-6 text-center text-sm">
+          <div class="space-y-1.5">
+            <p class="text-slate-700 pb-6">ลงชื่อ ........................................................</p>
+            <p id="printReporterName" class="font-semibold text-slate-900">(........................................................)</p>
+            <p id="printReporterPosition" class="text-slate-700">หัวหน้างานบุคคล / ผู้สรุปผล</p>
+          </div>
+          <div class="space-y-1.5">
+            <p class="text-slate-700 pb-6">ลงชื่อ ........................................................</p>
+            <p id="printDirectorName" class="font-semibold text-slate-900">(........................................................)</p>
+            <p id="printDirectorPosition" class="text-slate-700">ผู้อำนวยการ</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= TAB 2: SETTINGS & PIN MANAGEMENT ================= -->
+    <div id="tabPanel_settings" class="hidden no-print space-y-6">
+      <form id="settingsForm" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="border-b border-slate-100 pb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display font-bold text-lg text-blue-950">ตั้งค่าหัวรายงาน ข้อมูลกิจกรรม และผู้ลงนาม</h2>
+            <p class="text-sm text-slate-500">ข้อมูลนี้จะนำไปแสดงบนหน้าแบบประเมิน หน้า QR Code และหัว-ท้ายรายงาน A4 อัตโนมัติ</p>
+          </div>
+          <label class="inline-flex items-center gap-2.5 cursor-pointer bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200">
+            <input id="setIsOpen" type="checkbox" class="w-4 h-4 accent-blue-900" checked />
+            <span class="text-sm font-semibold text-slate-800">เปิดรับแบบประเมิน</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="setOrgName" class="block text-sm font-semibold text-slate-700 mb-1">ชื่อโรงเรียน / หน่วยงาน</label>
+            <input id="setOrgName" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700" />
+          </div>
+          <div>
+            <label for="setAcademicYear" class="block text-sm font-semibold text-slate-700 mb-1">ปีการศึกษา / ปีงบประมาณ</label>
+            <input id="setAcademicYear" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700" />
+          </div>
+          <div class="md:col-span-2">
+            <label for="setEventName" class="block text-sm font-semibold text-slate-700 mb-1">ชื่อกิจกรรม</label>
+            <input id="setEventName" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700" />
+          </div>
+          <div class="md:col-span-2">
+            <label for="setEventSubtitle" class="block text-sm font-semibold text-slate-700 mb-1">คำโปรยใต้ชื่องาน</label>
+            <input id="setEventSubtitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700" />
+          </div>
+          <div>
+            <label for="setEventDate" class="block text-sm font-semibold text-slate-700 mb-1">วันที่จัดกิจกรรม</label>
+            <input id="setEventDate" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700" />
+          </div>
+          <div>
+            <label for="setEventLocation" class="block text-sm font-semibold text-slate-700 mb-1">สถานที่จัดกิจกรรม</label>
+            <input id="setEventLocation" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700" />
+          </div>
+          <div>
+            <label for="setReporterName" class="block text-sm font-semibold text-slate-700 mb-1">ชื่อผู้สรุปผล / ผู้จัดทำรายงาน</label>
+            <input id="setReporterName" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700" />
+          </div>
+          <div>
+            <label for="setReporterPosition" class="block text-sm font-semibold text-slate-700 mb-1">ตำแหน่งผู้สรุปผล</label>
+            <input id="setReporterPosition" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700" />
+          </div>
+          <div>
+            <label for="setDirectorName" class="block text-sm font-semibold text-slate-700 mb-1">ชื่อผู้อำนวยการ / ผู้รับรอง</label>
+            <input id="setDirectorName" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700" />
+          </div>
+          <div>
+            <label for="setDirectorPosition" class="block text-sm font-semibold text-slate-700 mb-1">ตำแหน่งผู้รับรอง</label>
+            <input id="setDirectorPosition" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700" />
+          </div>
+          <div class="md:col-span-2">
+            <label for="setReportDate" class="block text-sm font-semibold text-slate-700 mb-1">วันที่ออกรายงาน (เว้นว่างไว้เพื่อใช้วันที่ปัจจุบันอัตโนมัติ)</label>
+            <input id="setReportDate" type="text" placeholder="เช่น 29 ธันวาคม 2569" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700" />
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-end">
+          <button type="submit" id="btnSaveSettings" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-display font-semibold text-sm shadow-md transition-colors disabled:opacity-70">
+            <span id="saveSettingsSpinner" class="hidden spinner"></span>
+            <span id="saveSettingsLabel">บันทึกการตั้งค่าหัวรายงาน</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Change PIN Form -->
+      <form id="changePinForm" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <h2 class="font-display font-bold text-lg text-blue-950">เปลี่ยนรหัส PIN ผู้ดูแลระบบ</h2>
+          <p class="text-sm text-slate-500">รหัส PIN จะถูกเข้ารหัสแบบ SHA-256 และเก็บไว้ใน Script Properties ของ Google Apps Script อย่างปลอดภัย</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label for="currentPinInput" class="block text-sm font-semibold text-slate-700 mb-1">รหัส PIN เดิม</label>
+            <input id="currentPinInput" type="password" inputmode="numeric" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700" />
+          </div>
+          <div>
+            <label for="newPinInput" class="block text-sm font-semibold text-slate-700 mb-1">รหัส PIN ใหม่ (อย่างน้อย 4 ตัว)</label>
+            <input id="newPinInput" type="password" inputmode="numeric" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700" />
+          </div>
+          <div>
+            <label for="confirmPinInput" class="block text-sm font-semibold text-slate-700 mb-1">ยืนยันรหัส PIN ใหม่</label>
+            <input id="confirmPinInput" type="password" inputmode="numeric" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700" />
+          </div>
+        </div>
+
+        <div class="pt-1 flex justify-end">
+          <button type="submit" id="btnChangePin" class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm shadow-sm transition-colors disabled:opacity-70">
+            <span id="changePinSpinner" class="hidden spinner"></span>
+            <span id="changePinLabel">เปลี่ยนรหัส PIN</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/report.js"></script>
+</body>
+</html>
