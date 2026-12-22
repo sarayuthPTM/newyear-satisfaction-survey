@@ -28,10 +28,11 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+<body class="festive-page-bg text-slate-900 min-h-screen flex flex-col">
 
   <!-- Navbar (hidden when printing) -->
-  <nav class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+  <nav class="no-print sticky top-0 z-30 bg-white/92 backdrop-blur-md border-b border-amber-200/70 shadow-sm">
+    <div class="h-[3px] w-full gold-shimmer-line"></div>
     <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
       <a href="index.html" class="flex items-center gap-2 font-display font-bold text-blue-950 text-sm sm:text-base">
         <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-900 text-amber-300">
@@ -107,16 +108,37 @@
 
       <!-- Right Poster Preview (Printed directly as A4 poster) -->
       <section class="lg:col-span-7 flex justify-center print-reset">
-        <div class="hero-navy-gold w-full max-w-[560px] rounded-3xl p-4 sm:p-6 shadow-2xl print-avoid-break print-reset" style="min-height: 700px;">
-          <div class="h-full border-4 border-amber-400 rounded-2xl p-6 sm:p-10 text-center text-white flex flex-col items-center justify-between relative">
+        <div class="hero-navy-gold w-full max-w-[560px] rounded-3xl p-4 sm:p-6 shadow-2xl print-avoid-break print-reset overflow-hidden" style="min-height: 720px;">
+          <canvas class="hero-festive-canvas absolute inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
+          <div class="h-full border-4 border-amber-400 rounded-2xl p-6 sm:p-10 text-center text-white flex flex-col items-center justify-between relative z-10">
             <div class="absolute inset-2 border border-amber-300/35 rounded-xl pointer-events-none"></div>
+            <div class="poster-corner poster-corner-tl"></div>
+            <div class="poster-corner poster-corner-tr"></div>
+            <div class="poster-corner poster-corner-bl"></div>
+            <div class="poster-corner poster-corner-br"></div>
 
-            <div class="relative z-10 space-y-2 mt-2">
-              <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/10 border border-amber-300/40 text-amber-200 text-sm font-medium">
-                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                <span id="posterOrg">งานบุคคล</span>
+            <!-- Decorative Fairy Lights on Poster -->
+            <svg class="absolute top-0 left-0 w-full h-12 pointer-events-none" viewBox="0 0 500 50" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0,4 Q125,36 250,6 Q375,36 500,4" fill="none" stroke="rgba(253,230,138,0.5)" stroke-width="1.5" />
+              <circle cx="62" cy="15" r="3.5" fill="#fef08a" class="fairy-bulb-a" />
+              <circle cx="125" cy="21" r="4.5" fill="#fbbf24" class="fairy-bulb-b" />
+              <circle cx="188" cy="15" r="3.5" fill="#ffffff" class="fairy-bulb-c" />
+              <circle cx="312" cy="15" r="3.5" fill="#fef08a" class="fairy-bulb-a" />
+              <circle cx="375" cy="21" r="4.5" fill="#fbbf24" class="fairy-bulb-b" />
+              <circle cx="438" cy="15" r="3.5" fill="#ffffff" class="fairy-bulb-c" />
+            </svg>
+
+            <div class="relative z-10 space-y-2 mt-5">
+              <div class="inline-flex items-center gap-1.5 px-3.5 py-0.5 rounded-full ny-ribbon text-amber-100 text-[11px] font-display font-semibold tracking-wider">
+                ✨ HAPPY NEW YEAR 2027 • 2570 ✨
               </div>
-              <h2 id="posterTitle" class="font-display font-bold text-2xl sm:text-3xl text-amber-300 leading-snug pt-2">
+              <div>
+                <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/10 border border-amber-300/40 text-amber-200 text-sm font-medium mt-1">
+                  <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                  <span id="posterOrg">งานบุคคล</span>
+                </div>
+              </div>
+              <h2 id="posterTitle" class="font-display font-bold text-2xl sm:text-3xl text-gold-gradient leading-snug pt-1">
                 กิจกรรมส่งท้ายปีเก่า ต้อนรับปีใหม่ พ.ศ. 2570
               </h2>
               <p id="posterCta" class="text-sm sm:text-lg text-white/95 pt-1">
@@ -147,5 +169,6 @@
   <script src="js/stats.js"></script>
   <script src="js/api.js"></script>
   <script src="js/qr.js"></script>
+  <script src="js/festive.js"></script>
 </body>
 </html>

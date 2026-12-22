@@ -100,8 +100,8 @@
 
     window.APP_CONFIG.CATEGORIES.forEach(function (cat, catIdx) {
       html +=
-        '<div class="rounded-2xl border border-slate-200/90 bg-white shadow-sm overflow-hidden">' +
-          '<div class="bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">' +
+        '<div class="festive-card rounded-3xl overflow-hidden">' +
+          '<div class="bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 border-b border-amber-400/40">' +
             '<div class="flex items-center gap-2.5">' +
               '<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-400 text-blue-950 font-display font-bold text-sm shrink-0">' + (catIdx + 1) + '</span>' +
               '<h3 class="font-display font-semibold text-white text-sm sm:text-base">' + window.escapeHtml(cat.title.replace(/^ด้านที่\s*\d+:\s*/, '')) + '</h3>' +

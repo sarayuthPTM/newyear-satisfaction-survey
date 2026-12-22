@@ -29,10 +29,11 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+<body class="festive-page-bg text-slate-900 min-h-screen flex flex-col">
 
   <!-- Top Navigation Bar -->
-  <nav class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+  <nav class="sticky top-0 z-30 bg-white/92 backdrop-blur-md border-b border-amber-200/70 shadow-sm">
+    <div class="h-[3px] w-full gold-shimmer-line"></div>
     <div class="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
       <a href="dashboard.html" class="flex items-center gap-2 font-display font-bold text-blue-950 text-sm sm:text-base truncate">
         <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-blue-900 to-blue-800 text-amber-300 shadow-sm shrink-0">
@@ -51,17 +52,31 @@
   </nav>
 
   <!-- Hero Header -->
-  <header class="hero-navy-gold text-white">
-    <div class="max-w-7xl mx-auto px-4 py-7 sm:py-9 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+  <header class="hero-navy-gold text-white overflow-hidden">
+    <canvas class="hero-festive-canvas absolute inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
+    <svg class="absolute top-0 left-0 w-full h-12 pointer-events-none z-10 opacity-90" viewBox="0 0 1200 54" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,4 Q150,38 300,6 Q450,38 600,6 Q750,38 900,6 Q1050,38 1200,4" fill="none" stroke="rgba(253,230,138,0.42)" stroke-width="1.6" />
+      <circle cx="75" cy="17" r="4" fill="#fef08a" class="fairy-bulb-a" />
+      <circle cx="225" cy="17" r="4" fill="#fbbf24" class="fairy-bulb-b" />
+      <circle cx="375" cy="17" r="4" fill="#ffffff" class="fairy-bulb-c" />
+      <circle cx="525" cy="17" r="4" fill="#fef08a" class="fairy-bulb-a" />
+      <circle cx="675" cy="17" r="4" fill="#fbbf24" class="fairy-bulb-b" />
+      <circle cx="825" cy="17" r="4" fill="#ffffff" class="fairy-bulb-c" />
+      <circle cx="975" cy="17" r="4" fill="#fef08a" class="fairy-bulb-a" />
+      <circle cx="1125" cy="17" r="4" fill="#fbbf24" class="fairy-bulb-b" />
+    </svg>
+    <div class="firework-burst fw-delay-1 hidden sm:block" style="top: 38%; right: 8%;" aria-hidden="true"></div>
+    <div class="max-w-7xl mx-auto px-4 pt-10 pb-8 sm:pt-12 sm:pb-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative z-10">
       <div class="space-y-1.5">
         <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full ny-ribbon text-amber-100 text-[11px] font-display font-semibold">✨ HAPPY NEW YEAR 2027</span>
           <span id="pubOrgName" class="text-xs font-medium px-2.5 py-1 rounded-full bg-white/10 text-amber-200 border border-amber-300/30">งานบุคคล</span>
           <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-100 border border-emerald-400/30">
             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             แดชบอร์ดภาพรวมสำหรับครูและบุคลากร
           </span>
         </div>
-        <h1 id="pubEventName" class="font-display font-bold text-xl sm:text-3xl leading-snug">กิจกรรมส่งท้ายปีเก่า ต้อนรับปีใหม่ พ.ศ. 2570</h1>
+        <h1 id="pubEventName" class="font-display font-bold text-xl sm:text-3xl leading-snug text-gold-gradient">กิจกรรมส่งท้ายปีเก่า ต้อนรับปีใหม่ พ.ศ. 2570</h1>
         <p id="pubEventMeta" class="text-xs sm:text-sm text-blue-100"></p>
       </div>
 
@@ -74,7 +89,7 @@
         </button>
       </div>
     </div>
-    <div class="h-1 w-full gold-shimmer-line"></div>
+    <div class="h-1.5 w-full gold-shimmer-line"></div>
   </header>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
@@ -230,5 +245,6 @@
   <script src="js/stats.js"></script>
   <script src="js/api.js"></script>
   <script src="js/dashboard.js"></script>
+  <script src="js/festive.js"></script>
 </body>
 </html>
