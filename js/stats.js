@@ -256,11 +256,106 @@ window.SurveyStats = (function () {
     });
   }
 
+  // สร้างคำอธิบายใต้ตารางและบทสรุปตามรูปแบบรายงานวิจัยภาษาไทยอัตโนมัติ
+  function buildResearchNarratives(stats, eventName) {
+    var safeEvent = eventName || 'กิจกรรมปีใหม่';
+    if (!stats || stats.totalRespondents === 0) {
+      return {
+        executive: 'ยังไม่มีข้อมูลผู้ตอบแบบประเมินความพึงพอใจสำหรับ' + safeEvent + ' เมื่อมีผู้เข้าร่วมกิจกรรมส่งแบบประเมินแล้ว ระบบจะสร้างบทสรุปผลการวิเคราะห์เชิงวิจัยให้โดยอัตโนมัติ',
+        demographic: 'จากตารางที่ 1 ยังไม่มีข้อมูลผู้ตอบแบบประเมินความพึงพอใจในขณะนี้ เมื่อมีการบันทึกคำตอบเข้าสู่ระบบ ตารางและคำอธิบายเชิงสถิติจะแสดงผลโดยอัตโนมัติ',
+        category: 'จากตารางที่ 2 ยังไม่มีข้อมูลคะแนนประเมินความพึงพอใจในแต่ละด้าน เมื่อมีผู้ตอบแบบประเมินแล้ว ระบบจะคำนวณค่าเฉลี่ย (x̄) ส่วนเบี่ยงเบนมาตรฐาน (S.D.) ค่าร้อยละ ระดับความพึงพอใจ และเรียงลำดับรายด้านให้โดยอัตโนมัติ',
+        items: 'จากตารางที่ 3 ยังไม่มีข้อมูลคะแนนประเมินความพึงพอใจรายข้อ เมื่อมีผู้ตอบแบบประเมินแล้ว ระบบจะสรุปข้อที่มีค่าเฉลี่ยสูงสุดและต่ำสุดตามรูปแบบงานวิจัยให้โดยอัตโนมัติ'
+      };
+    }
+
+    var pickTop = function (arr) {
+      if (!arr || !arr.length) return null;
+      return arr.slice().sort(function (a, b) { return b.count - a.count; })[0];
+    };
+
+    var n = stats.totalRespondents;
+    var topGender = pickTop(stats.demographics.gender);
+    var topRole = pickTop(stats.demographics.role);
+    var topAge = pickTop(stats.demographics.ageGroup);
+    var topDept = pickTop(stats.demographics.department);
+
+    var rankedCats = stats.categoryStats
+      .filter(function (c) { return c.n > 0; })
+      .sort(function (a, b) { return b.mean - a.mean; });
+
+    var topCat = rankedCats[0];
+    var lowCat = rankedCats[rankedCats.length - 1];
+
+    // 1) คำอธิบายใต้ตารางที่ 1 (ข้อมูลทั่วไป)
+    var demoParts = [
+      'จากตารางที่ 1 พบว่า ผู้ตอบแบบประเมินความพึงพอใจมีจำนวนทั้งสิ้น ' + n.toLocaleString('th-TH') + ' คน'
+    ];
+    if (topGender) {
+      demoParts.push('จำแนกตามเพศ ส่วนใหญ่เป็นเพศ' + topGender.label + ' จำนวน ' + topGender.count + ' คน คิดเป็นร้อยละ ' + topGender.percent.toFixed(1));
+    }
+    if (topRole) {
+      demoParts.push('จำแนกตามสถานะ ส่วนใหญ่เป็น' + topRole.label + ' จำนวน ' + topRole.count + ' คน คิดเป็นร้อยละ ' + topRole.percent.toFixed(1));
+    }
+    if (topAge) {
+      demoParts.push('จำแนกตามช่วงอายุ ส่วนใหญ่อยู่ในช่วงอายุ ' + topAge.label + ' จำนวน ' + topAge.count + ' คน คิดเป็นร้อยละ ' + topAge.percent.toFixed(1));
+    }
+    if (topDept) {
+      demoParts.push('และจำแนกตามฝ่าย/กลุ่มสาระการเรียนรู้ ส่วนใหญ่สังกัด' + topDept.label + ' จำนวน ' + topDept.count + ' คน คิดเป็นร้อยละ ' + topDept.percent.toFixed(1));
+    }
+    var demographicText = demoParts.join(' ');
+
+    // 2) คำอธิบายใต้ตารางที่ 2 (สรุปรายด้านแบบวิจัย)
+    var catOrderStr = rankedCats.map(function (c, i) {
+      var prefix = i === 0 ? 'อันดับที่ 1 ได้แก่ ' : (i === 1 ? 'รองลงมาได้แก่ ' : 'อันดับที่ ' + (i + 1) + ' ได้แก่ ');
+      return prefix + c.shortTitle + ' (x̄ = ' + c.mean.toFixed(2) + ', S.D. = ' + c.sd.toFixed(2) + ', ร้อยละ ' + c.percent.toFixed(1) + ')';
+    }).join(' ');
+
+    var categoryText =
+      'จากตารางที่ 2 พบว่า ผู้ตอบแบบประเมินมีความพึงพอใจต่อการจัดกิจกรรมโดยภาพรวมอยู่ในระดับ' + stats.overallLevel +
+      ' มีค่าเฉลี่ยเท่ากับ ' + stats.overallMean.toFixed(2) +
+      ' ส่วนเบี่ยงเบนมาตรฐาน (S.D.) เท่ากับ ' + stats.overallSD.toFixed(2) +
+      ' คิดเป็นร้อยละ ' + stats.overallPercent.toFixed(1) +
+      ' เมื่อพิจารณาเป็นรายด้าน เรียงลำดับจากค่าเฉลี่ยสูงสุดไปต่ำสุด ' + catOrderStr +
+      ' ทั้งนี้ทุกด้านอยู่ในระดับ' + (lowCat ? lowCat.level : stats.overallLevel) + (topCat && lowCat && topCat.level !== lowCat.level ? ' ถึง' + topCat.level : '') + '';
+
+    // 3) คำอธิบายใต้ตารางที่ 3 (รายข้อ 15 ข้อ)
+    var itemsText =
+      'จากตารางที่ 3 เมื่อพิจารณาความพึงพอใจเป็นรายข้อทั้ง 15 ข้อ พบว่า ' +
+      'ข้อที่มีค่าเฉลี่ยความพึงพอใจสูงสุด ได้แก่ ข้อเรื่อง "' + (stats.topItem ? stats.topItem.text : '-') + '"' +
+      ' (x̄ = ' + (stats.topItem ? stats.topItem.mean.toFixed(2) : '-') +
+      ', S.D. = ' + (stats.topItem ? stats.topItem.sd.toFixed(2) : '-') +
+      ', ร้อยละ ' + (stats.topItem ? stats.topItem.percent.toFixed(1) : '-') +
+      ') อยู่ในระดับ' + (stats.topItem ? stats.topItem.level : '-') +
+      ' ส่วนข้อที่มีค่าเฉลี่ยต่ำสุดซึ่งสามารถนำไปพัฒนาต่อยอดได้ ได้แก่ ข้อเรื่อง "' + (stats.bottomItem ? stats.bottomItem.text : '-') + '"' +
+      ' (x̄ = ' + (stats.bottomItem ? stats.bottomItem.mean.toFixed(2) : '-') +
+      ', S.D. = ' + (stats.bottomItem ? stats.bottomItem.sd.toFixed(2) : '-') +
+      ', ร้อยละ ' + (stats.bottomItem ? stats.bottomItem.percent.toFixed(1) : '-') +
+      ') อยู่ในระดับ' + (stats.bottomItem ? stats.bottomItem.level : '-') +
+      ' และเมื่อรวมคำตอบทั้งหมด พบว่ามีความพึงพอใจในระดับมาก–มากที่สุด คิดเป็นร้อยละ ' + stats.highSatisfactionPercent.toFixed(1);
+
+    // 4) บทสรุปผู้บริหารหน้าแรก
+    var executiveText =
+      'ผลการประเมินความพึงพอใจ' + safeEvent + ' จากผู้ตอบแบบประเมินจำนวนทั้งสิ้น ' + n.toLocaleString('th-TH') + ' คน ' +
+      'พบว่ามีความพึงพอใจโดยภาพรวมอยู่ในระดับ' + stats.overallLevel +
+      ' (x̄ = ' + stats.overallMean.toFixed(2) + ', S.D. = ' + stats.overallSD.toFixed(2) + ', ร้อยละ ' + stats.overallPercent.toFixed(1) + ') ' +
+      'โดยด้านที่ได้รับคะแนนสูงสุดคือ' + (topCat ? topCat.shortTitle + ' (x̄ = ' + topCat.mean.toFixed(2) + ')' : '-') +
+      ' และมีข้อเสนอแนะเชิงคุณภาพจำนวน ' + (stats.comments.highlights.length + stats.comments.improvements.length) + ' รายการ ' +
+      'สามารถใช้เป็นแนวทางในการพัฒนาการจัดกิจกรรมครั้งต่อไปให้มีประสิทธิภาพยิ่งขึ้น';
+
+    return {
+      executive: executiveText,
+      demographic: demographicText,
+      category: categoryText,
+      items: itemsText
+    };
+  }
+
   return {
     interpretMean: interpretMean,
     calcMean: calcMean,
     calcStdDevSample: calcStdDevSample,
     analyze: analyze,
+    buildResearchNarratives: buildResearchNarratives,
     generateDemoResponses: generateDemoResponses
   };
 })();

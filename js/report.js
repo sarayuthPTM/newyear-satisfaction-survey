@@ -388,19 +388,77 @@
 
     var html = '';
     sections.forEach(function (sec) {
-      html += '<tr class="category-row bg-blue-50/70"><td colspan="3" class="px-3 py-1.5 font-semibold text-blue-900">' + window.escapeHtml(sec.title) + '</td></tr>';
+      html += '<tr class="category-row bg-blue-50/70"><td colspan="3" class="px-3 py-1 font-semibold text-blue-900">' + window.escapeHtml(sec.title) + '</td></tr>';
       sec.rows.forEach(function (r) {
         if (r.count === 0 && stats.totalRespondents > 0 && sec.title.indexOf('เพศ') === -1) return;
         html +=
           '<tr>' +
-            '<td class="px-3 py-1.5 text-slate-700">' + window.escapeHtml(r.label) + '</td>' +
-            '<td class="px-3 py-1.5 text-center tabular-nums">' + r.count + '</td>' +
-            '<td class="px-3 py-1.5 text-center tabular-nums">' + r.percent.toFixed(1) + '%</td>' +
+            '<td class="px-3 py-1 text-slate-700">' + window.escapeHtml(r.label) + '</td>' +
+            '<td class="px-3 py-1 text-center tabular-nums">' + r.count + '</td>' +
+            '<td class="px-3 py-1 text-center tabular-nums">' + r.percent.toFixed(1) + '%</td>' +
           '</tr>';
       });
+      html +=
+        '<tr class="subtotal-row bg-slate-100/80">' +
+          '<td class="px-3 py-1 text-right font-semibold text-slate-800">รวม</td>' +
+          '<td class="px-3 py-1 text-center font-bold text-slate-900 tabular-nums">' + stats.totalRespondents + '</td>' +
+          '<td class="px-3 py-1 text-center font-bold text-slate-900 tabular-nums">' + (stats.totalRespondents > 0 ? '100.0%' : '0.0%') + '</td>' +
+        '</tr>';
     });
 
     tbody.innerHTML = html;
+  }
+
+  function renderCategorySummaryTable(stats) {
+    var tbody = document.getElementById('categorySummaryBody');
+    if (!tbody) return;
+
+    // จัดอันดับตามค่าเฉลี่ย (มาก -> น้อย)
+    var ranked = stats.categoryStats.slice().sort(function (a, b) { return b.mean - a.mean; });
+    var rankMap = {};
+    ranked.forEach(function (c, idx) {
+      rankMap[c.id] = c.n > 0 ? (idx + 1) : '-';
+    });
+
+    var html = stats.categoryStats.map(function (cat, idx) {
+      return (
+        '<tr class="hover:bg-slate-50/80">' +
+          '<td class="px-2 py-2 text-center font-semibold text-blue-950 tabular-nums">' + (idx + 1) + '</td>' +
+          '<td class="px-3 py-2 text-slate-900 font-medium">' + window.escapeHtml(cat.title.replace(/^ด้านที่\s*\d+:\s*/, '')) + '</td>' +
+          '<td class="px-2 py-2 text-center text-slate-700 tabular-nums">' + cat.n + '</td>' +
+          '<td class="px-2 py-2 text-center font-bold text-slate-900 tabular-nums">' + (cat.n > 0 ? cat.mean.toFixed(2) : '-') + '</td>' +
+          '<td class="px-2 py-2 text-center text-slate-700 tabular-nums">' + (cat.n > 0 ? cat.sd.toFixed(2) : '-') + '</td>' +
+          '<td class="px-2 py-2 text-center text-slate-800 tabular-nums">' + (cat.n > 0 ? cat.percent.toFixed(1) + '%' : '-') + '</td>' +
+          '<td class="px-2 py-2 text-center"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold ' + cat.badgeClass + '">' + window.escapeHtml(cat.level) + '</span></td>' +
+          '<td class="px-2 py-2 text-center font-bold text-blue-900 tabular-nums">' + rankMap[cat.id] + '</td>' +
+        '</tr>'
+      );
+    }).join('');
+
+    html +=
+      '<tr class="total-row bg-amber-50 border-t-2 border-amber-300">' +
+        '<td colspan="2" class="px-3 py-2.5 font-bold text-amber-950">สรุปภาพรวมความพึงพอใจทุกด้าน (เฉลี่ยรวมทั้งฉบับ)</td>' +
+        '<td class="px-2 py-2.5 text-center font-bold text-amber-950 tabular-nums">' + stats.totalRespondents + '</td>' +
+        '<td class="px-2 py-2.5 text-center font-bold text-amber-950 tabular-nums">' + (stats.totalRespondents > 0 ? stats.overallMean.toFixed(2) : '-') + '</td>' +
+        '<td class="px-2 py-2.5 text-center font-bold text-amber-950 tabular-nums">' + (stats.totalRespondents > 0 ? stats.overallSD.toFixed(2) : '-') + '</td>' +
+        '<td class="px-2 py-2.5 text-center font-bold text-amber-950 tabular-nums">' + (stats.totalRespondents > 0 ? stats.overallPercent.toFixed(1) + '%' : '-') + '</td>' +
+        '<td class="px-2 py-2.5 text-center"><span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ' + stats.overallBadgeClass + '">' + window.escapeHtml(stats.overallLevel) + '</span></td>' +
+        '<td class="px-2 py-2.5 text-center font-bold text-amber-950">-</td>' +
+      '</tr>';
+
+    tbody.innerHTML = html;
+  }
+
+  function renderResearchNarratives(stats) {
+    var narratives = window.SurveyStats.buildResearchNarratives(stats, state.settings.eventName);
+    var setNarrative = function (id, text) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = text;
+    };
+    setNarrative('narrativeExecutive', narratives.executive);
+    setNarrative('narrativeDemographic', narratives.demographic);
+    setNarrative('narrativeCategory', narratives.category);
+    setNarrative('narrativeItems', narratives.items);
   }
 
   function renderDetailedStatsTable(stats) {
@@ -636,7 +694,9 @@
     renderKpis(stats);
     renderCharts(stats);
     renderDemographicTable(stats);
+    renderCategorySummaryTable(stats);
     renderDetailedStatsTable(stats);
+    renderResearchNarratives(stats);
     renderComments(stats);
     renderIndividualResponses();
   }

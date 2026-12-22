@@ -403,11 +403,21 @@ body {
   }
 }
 
+/* Academic / Research-style narrative box under tables */
+.research-narrative {
+  background: #f8fafc;
+  border-left: 3px solid #1e3a8a;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: #1e293b;
+}
+
 /* ================= A4 PRINT STYLES ================= */
 @media print {
   @page {
     size: A4 portrait;
-    margin: 12mm 12mm 12mm 12mm;
+    margin: 10mm 11mm 10mm 11mm;
   }
 
   html, body {
@@ -415,8 +425,8 @@ body {
     background-image: none !important;
     color: #000000 !important;
     font-family: 'Sarabun', sans-serif !important;
-    font-size: 11pt;
-    line-height: 1.4;
+    font-size: 9.5pt;
+    line-height: 1.35;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
@@ -452,16 +462,55 @@ body {
     break-inside: avoid;
   }
 
+  /* Explicit 2-column print grid (overrides responsive lg: breakpoints on A4 width) */
+  .print-grid-2 {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+    align-items: stretch !important;
+  }
+
+  .print-chart-box {
+    border: 0.75pt solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    padding: 8px 10px !important;
+    background: #ffffff !important;
+  }
+
+  .print-chart-wrap {
+    height: 195px !important;
+    position: relative !important;
+  }
+
+  .chart-print-img {
+    display: block !important;
+    width: 100% !important;
+    height: 190px !important;
+    object-fit: contain !important;
+  }
+
+  .print-section-gap {
+    margin-top: 10px !important;
+    margin-bottom: 0 !important;
+  }
+
   .print-table {
     width: 100% !important;
     border-collapse: collapse !important;
-    font-size: 9.5pt !important;
+    font-size: 8.6pt !important;
   }
 
   .print-table th,
   .print-table td {
-    border: 0.75pt solid #64748b !important;
-    padding: 4px 6px !important;
+    border: 0.6pt solid #64748b !important;
+    padding: 2.5px 5px !important;
+    line-height: 1.28 !important;
+  }
+
+  .print-table.print-table-roomy th,
+  .print-table.print-table-roomy td {
+    padding: 4.5px 6px !important;
+    font-size: 9pt !important;
   }
 
   .print-table thead th {
@@ -483,11 +532,43 @@ body {
     font-weight: 700 !important;
   }
 
-  .chart-print-img {
-    display: block !important;
-    width: 100% !important;
-    max-height: 220px !important;
-    object-fit: contain !important;
+  .print-table tr.subtotal-row td {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+    font-weight: 700 !important;
+  }
+
+  .research-narrative {
+    background: #f8fafc !important;
+    border-left: 2.5pt solid #1e3a8a !important;
+    border-top: 0.5pt solid #e2e8f0 !important;
+    border-right: 0.5pt solid #e2e8f0 !important;
+    border-bottom: 0.5pt solid #e2e8f0 !important;
+    padding: 6px 10px !important;
+    font-size: 8.8pt !important;
+    line-height: 1.48 !important;
+    margin-top: 5px !important;
+  }
+
+  .print-sign-box {
+    margin-top: 18px !important;
+    padding-top: 10px !important;
+    border-top: 0.75pt dashed #cbd5e1 !important;
+  }
+
+  .print-comments-list {
+    padding: 6px 8px !important;
+  }
+
+  .print-comments-list li {
+    padding: 3px 6px !important;
+    margin-bottom: 3px !important;
+    font-size: 8.4pt !important;
+    border: 0.5pt solid #e2e8f0 !important;
+  }
+
+  .print-spacing-y > * + * {
+    margin-top: 10px !important;
   }
 
   canvas.hide-on-print {
