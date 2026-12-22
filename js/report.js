@@ -127,8 +127,18 @@
     setText('dashEventName', s.eventName || window.APP_CONFIG.DEFAULTS.eventName);
     setText('dashEventMeta', (s.eventDate ? 'วันที่ ' + s.eventDate : '') + (s.eventLocation ? ' • ณ ' + s.eventLocation : ''));
 
-    // ส่วนหัวรายงาน A4
-    setText('printOrgName', s.orgName || window.APP_CONFIG.DEFAULTS.orgName);
+    // ส่วนหัวรายงาน A4 (ไม่แสดงคำว่า "งานบุคคล" บนหัวรายงานพิมพ์)
+    var printOrgEl = document.getElementById('printOrgName');
+    if (printOrgEl) {
+      var orgText = (s.orgName || '').trim();
+      if (orgText && orgText !== 'งานบุคคล') {
+        printOrgEl.textContent = orgText;
+        printOrgEl.classList.remove('hidden');
+      } else {
+        printOrgEl.textContent = '';
+        printOrgEl.classList.add('hidden');
+      }
+    }
     setText('printEventName', s.eventName || window.APP_CONFIG.DEFAULTS.eventName);
     setText('printEventMeta',
       'จัดขึ้นเมื่อ: ' + (s.eventDate || '-') +
